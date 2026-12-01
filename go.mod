@@ -16,7 +16,7 @@ require (
 	github.com/thomas-vilte/dave-go v0.5.1
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
-	golang.org/x/tools v0.52.0
+	golang.org/x/tools v0.53.0
 )
 
 require (
@@ -31,13 +31,13 @@ require (
 	github.com/sethvargo/go-retry v0.5.0 // indirect
 	github.com/thomas-vilte/mls-go v1.6.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/mod v0.42.0 // indirect
+	golang.org/x/mod v0.43.0 // indirect
 )
 
 require (
 	github.com/gorilla/websocket v1.5.3
-	golang.org/x/crypto v0.58.0 // indirect
-	golang.org/x/net v0.62.0
+	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/net v0.63.0
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0
 )
