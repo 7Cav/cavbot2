@@ -7,16 +7,16 @@ require (
 	github.com/disgoorg/disgo v0.20.1-0.20261116223422-05fe0f6826ff
 	github.com/disgoorg/godave v0.3.0
 	github.com/disgoorg/snowflake/v2 v2.0.3
-	github.com/getsentry/sentry-go v0.50.0
+	github.com/getsentry/sentry-go v0.50.1
 	github.com/go-logfmt/logfmt v0.6.1
 	github.com/go-resty/resty/v2 v2.17.2
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/joho/godotenv v1.5.1
 	github.com/pressly/goose/v3 v3.30.2
-	github.com/thomas-vilte/dave-go v0.5.1
+	github.com/thomas-vilte/dave-go v0.6.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
-	golang.org/x/tools v0.53.0
+	golang.org/x/tools v0.54.0
 )
 
 require (
@@ -28,15 +28,15 @@ require (
 	github.com/klauspost/compress v1.20.4 // indirect
 	github.com/mfridman/interpolate v0.2.0 // indirect
 	github.com/sasha-s/go-csync v0.0.0-20240107134140-fcbab37b09ad // indirect
-	github.com/thomas-vilte/mls-go v1.6.0 // indirect
+	github.com/thomas-vilte/mls-go v1.8.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
-	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
 )
 
 require (
 	github.com/gorilla/websocket v1.5.3
-	golang.org/x/crypto v0.59.0 // indirect
-	golang.org/x/net v0.63.0
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0
+	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/net v0.65.0
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0
 )
