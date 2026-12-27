@@ -495,6 +495,54 @@ a:hover {
 	.diff {
 		grid-template-columns: minmax(0, 1fr);
 	}
+	.flatlog:not(.fx-log) .who {
+		overflow-wrap: anywhere;
+	}
+	/* The rank roles change log is too wide for a phone as a table, so each save
+	   is a line with who and when, then a line for each rank. */
+	.rank-log,
+	.rank-log tbody {
+		display: block;
+	}
+	.rank-log thead,
+	.rank-log td:empty {
+		display: none;
+	}
+	.rank-log tr {
+		display: block;
+		padding: 3px 14px 3px 106px;
+	}
+	.rank-log tr:not(.cont) {
+		padding-top: 8px;
+	}
+	.rank-log tr:not(.cont):not(:first-child) {
+		margin-top: 5px;
+		border-top: 1px solid var(--line);
+	}
+	.rank-log tbody td {
+		display: inline;
+		padding: 0;
+		overflow-wrap: anywhere;
+	}
+	.rank-log tbody tr:not(.cont) > td {
+		border-top: 0;
+	}
+	.rank-log tbody td:first-child {
+		float: right;
+	}
+	.rank-log tbody td.who:not(:empty) {
+		display: block;
+		margin: 0 0 3px -92px;
+	}
+	.rank-log tbody td:nth-child(3) {
+		float: left;
+		width: 84px;
+		margin-left: -92px;
+	}
+	.rank-log td:last-child::before {
+		content: " to ";
+		color: var(--text-mute);
+	}
 }
 
 /* A field's text at 16px, so a phone doesn't zoom in on a tap. */

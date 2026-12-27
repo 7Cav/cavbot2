@@ -329,4 +329,8 @@ describe("awolFile", () => {
 		assert.ok(lines.includes("  LOA: https://7cav.us/threads/5/"));
 		assert.ok(lines.includes("  LOA needs review"));
 	});
+
+	it("starts with a byte order mark, so Discord reads it as UTF-8", () => {
+		assert.ok(awolFile(report([row("Away.A", 20)]), now).startsWith("\uFEFF"));
+	});
 });

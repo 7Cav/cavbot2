@@ -277,7 +277,8 @@ export function awolPages(report: AwolReport) {
 	return listPages(`AWOL: ${report.position}`, lines, footer(report));
 }
 
-// The report as the text file force_file_output asks for.
+// The report as the text file force_file_output asks for. Without the byte
+// order mark Discord guesses the encoding, and its preview garbles the emoji.
 export function awolFile(report: AwolReport, now: Date) {
 	const header = [
 		`AWOL report for ${report.position}`,
@@ -292,7 +293,7 @@ export function awolFile(report: AwolReport, now: Date) {
 			url ? `  ${label}: ${url}` : `  ${label}`,
 		),
 	]);
-	return [...header, ...body, ""].join("\n");
+	return `\uFEFF${[...header, ...body, ""].join("\n")}`;
 }
 
 export default {

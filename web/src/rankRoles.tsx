@@ -324,7 +324,7 @@ export function RankRoles() {
 
 			<Block title="Rank roles change log">
 				{rankRoles.changes.length ? (
-					<table className="flatlog">
+					<table className="flatlog rank-log">
 						<thead>
 							<tr>
 								<th>When</th>
