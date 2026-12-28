@@ -39,7 +39,7 @@ jobs:
           go-version: ${{ steps.go.outputs.version }}
 
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v9.3.0
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           args: --timeout=5m
@@ -72,7 +72,7 @@ jobs:
       # gate.sh runs golangci-lint itself. setup-go's problem matcher reads its
       # output, so lint findings still annotate the diff.
       - name: Install golangci-lint
-        uses: golangci/golangci-lint-action@v9.3.0
+        uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: ${{ env.GOLANGCI_LINT_VERSION }}
           install-only: true
