@@ -13,8 +13,9 @@ runs the check lists of one or more PRs on one build: an open PR's branch, or
 run passes on `develop` until no merged PR carries the label.
 
 You run every step of a pass and write the report. The person you work for
-comes in at two points only, and the step that needs them says so: consent on
-the real forum, and slash commands that post as them.
+comes in at three points only, and the step that needs them says so: consent on
+the real forum, slash commands that post as them, and their alt account's
+sign-in.
 
 ## 1. Write the check list
 
@@ -138,6 +139,18 @@ fixtures, such as roles and nicknames, and to read results from roles, the
 audit log and the registered commands. Write down each fixture as you make it,
 for step 5.
 
+**A second member.** No check needs a second person. Sign the person's alt
+account in at <https://ptb.discord.com>, beside their own account at
+<https://discord.com>, since each address keeps its own login. The alt is no
+admin, so it also stands in for the member a command refuses. To make it leave,
+kick it with `smoke api`. It rejoins through an invite, and Discord may show a
+CAPTCHA, which the person solves.
+
+**Sound in a recording.** `pnpm smoke speak <voice-channel-id> --seconds 90`
+plays a tone as the last recorder, so nobody has to talk. Run it after `up`,
+whose bot takes an idle recorder out of its channel when it starts. That
+recorder can't record at the same time.
+
 **Recording faults.** Discord itself makes the faults a pass can reach. To
 move the call to another voice server, set the channel's region with
 `pnpm smoke api PATCH /channels/<id> '{"rtc_region":"rotterdam"}'`.
@@ -232,9 +245,11 @@ also needs Docker for the smoke Postgres. Recording checks also need:
   `RECORDER_TOKENS`. The README's
   [Set up voice recording](../README.md#set-up-voice-recording) section sets
   one up.
-- A second recorder, for checks that record two channels at once.
+- A second recorder, for `smoke speak` and for checks that record two channels
+  at once.
 - A recording role, set on the Settings page and given to the account that runs
   `/record`.
 - ffmpeg with the libopus encoder on the `PATH` the bot starts with.
   `ffmpeg -hide_banner -encoders | grep libopus` shows whether a build has it.
-  `up --env PATH=<dir>:$PATH` points the bot at one in `<dir>`.
+  `up --env PATH=<dir>:$PATH` points the bot at one in `<dir>`. `smoke speak`
+  uses the one on your own `PATH`.

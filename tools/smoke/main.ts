@@ -8,6 +8,7 @@ import { milpacStates } from "./cavapi.ts";
 import { api } from "./discord.ts";
 import { forumModes } from "./forum.ts";
 import { down, forum, logs, milpac, status, supervise, up } from "./run.ts";
+import { speak } from "./speak.ts";
 
 const commands: Record<string, (args: string[]) => unknown> = {
 	up,
@@ -17,6 +18,7 @@ const commands: Record<string, (args: string[]) => unknown> = {
 	forum,
 	milpac,
 	api,
+	speak,
 	supervise,
 };
 
@@ -42,6 +44,9 @@ usage: pnpm smoke <command>
           (real reads the 7Cav API's again)
   api METHOD PATH [JSON]
           call the Discord API as the bot, with {guild} in PATH for the guild ID
+  speak CHANNEL_ID [--seconds N]
+          play a tone into a voice channel as the last recorder, so a recording
+          check needs nobody to talk
 `;
 
 const [name, ...args] = process.argv.slice(2);
