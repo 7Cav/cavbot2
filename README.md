@@ -4,8 +4,8 @@
 # CavBot2
 
 A Discord bot for the 7th Cavalry Gaming Regiment, written in TypeScript with
-[discord.js](https://discord.js.org). The Go bot it replaces is in
-`deprecated/`.
+[discord.js](https://discord.js.org). `deprecated/` holds
+the script that copies the data of the Go bot it replaces.
 
 ## Run it locally
 

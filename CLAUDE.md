@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Discord bot for the 7th Cavalry Gaming Regiment, in TypeScript on discord.js 14. The Go bot it replaces is in `deprecated/`. Read it for how a feature behaved, not for how to build one here.
+A Discord bot for the 7th Cavalry Gaming Regiment, in TypeScript on discord.js 14. `deprecated/` holds what is left of the Go bot it replaces: `cutover.sql`, which copies the Go bot's data, the Go migrations its test runs on, and design docs. The Go source is at tag `0.28.2` of 7Cav/cavbot2.
 
 ## Common commands
 
