@@ -3,6 +3,7 @@ import { PermissionFlagsBits } from "discord.js";
 import { client } from "../client.ts";
 import { db } from "../db/index.ts";
 import { env } from "../env.ts";
+import { letIn } from "./access.ts";
 import { recorders } from "./discord.ts";
 import { createRecordingFiles } from "./files.ts";
 import { mix } from "./mix.ts";
@@ -46,15 +47,17 @@ export const recordings = createRecordings(
 			);
 		},
 		channelName: (channelId) => voiceChannel(channelId)?.name,
-		barred(channelId, recorderId) {
+		sees: (channelId, memberId) =>
+			chat(channelId)
+				.permissionsFor(memberId)
+				?.has(PermissionFlagsBits.ViewChannel) ?? false,
+		full(channelId, recorderId) {
 			const channel = chat(channelId);
 			const can = channel.permissionsFor(recorderId);
-			const { ViewChannel, Connect, MoveMembers } = PermissionFlagsBits;
 			// Before the member list is in, only the join can tell.
-			if (!can) return undefined;
-			if (!can.has([ViewChannel, Connect])) return "no_access";
-			return channel.full && !can.has(MoveMembers) ? "full" : undefined;
+			return !!can && channel.full && !can.has(PermissionFlagsBits.MoveMembers);
 		},
+		letIn: async (channelId, recorderId) => letIn(chat(channelId), recorderId),
 		occupied: (channelId) =>
 			available()?.voiceStates.cache.some(
 				(state) => state.channelId === channelId && !state.member?.user.bot,

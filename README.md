@@ -82,8 +82,8 @@ record at once.
 
 1. In the Discord Developer Portal, make an application with a bot for the
    recorder. Leave every privileged intent off. Invite it to the server with
-   the `bot` scope and the Administrator permission, so it can join any
-   channel.
+   the `bot` scope and no permissions. The bot lets it into each channel it
+   records, for as long as the recording runs.
 2. Put its bot token in `RECORDER_TOKENS`. Separate more than one with commas.
 3. Recordings go to `RECORDINGS_DIR`. `docker-compose.yml` sets it to the
    `cavbot2_recordings` volume. Outside Docker it is `./recordings` unless you

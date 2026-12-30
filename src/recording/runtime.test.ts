@@ -56,7 +56,12 @@ async function scene(t: TestContext) {
 		notices,
 		replies,
 		dms,
-		barred: undefined as "no_access" | "full" | undefined,
+		full: false,
+		// The recorder and channel of each access given and not taken back.
+		letIn: new Set<string>(),
+		letInRefused: false,
+		// What each take back waits for.
+		lettingOut: undefined as Promise<void> | undefined,
 		dmsClosed: false,
 		chatClosed: false,
 		joinFails: false,
@@ -116,6 +121,7 @@ async function scene(t: TestContext) {
 						id,
 						async record(channelId, dir, hear) {
 							assert.ok(!inUse.has(id), `${id} is not free`);
+							assert.ok(s.letIn.has(`${id} ${channelId}`), "not let in");
 							inUse.set(id, channelId);
 							if (s.joinFails) {
 								inUse.delete(id);
@@ -141,7 +147,18 @@ async function scene(t: TestContext) {
 				channelId: voice.get(id) ?? null,
 			}),
 			channelName: (id) => (id === "text" ? undefined : `Channel ${id}`),
-			barred: () => s.barred,
+			sees: (channelId) => channelId !== "private",
+			full: () => s.full,
+			async letIn(channelId, recorderId) {
+				if (s.letInRefused) throw new Error("Missing Permissions");
+				const access = `${recorderId} ${channelId}`;
+				s.letIn.add(access);
+				return async () => {
+					assert.ok(!inside.has(channelId), "the recorder is still inside");
+					await s.lettingOut;
+					s.letIn.delete(access);
+				};
+			},
 			occupied: (channelId) =>
 				s.available ? voice.values().some((id) => id === channelId) : undefined,
 			async postNotice(channelId, text, button) {
@@ -210,6 +227,13 @@ describe("a start", () => {
 		assert.deepEqual(s.recorded(), ["vc2"]);
 	});
 
+	it("records a channel the member is in but can't see, as when moved there", async (t) => {
+		const s = await scene(t);
+		await s.go("nco", "private");
+		await s.start("nco");
+		assert.deepEqual(s.recorded(), ["private"]);
+	});
+
 	it("goes on when the DM is refused or the notice can't be posted", async (t) => {
 		const s = await scene(t);
 		s.dmsClosed = true;
@@ -229,15 +253,17 @@ describe("a start", () => {
 		assert.equal(await refused("sgt"), "no_channel");
 		assert.equal(await refused("nco", "text"), "not_voice");
 		assert.equal(await refused("nco", "hub"), "hub");
-		s.barred = "no_access";
+		assert.equal(await refused("nco", "private"), "hidden");
+		s.letInRefused = true;
 		assert.equal(await refused("nco"), "no_access");
-		s.barred = "full";
+		s.letInRefused = false;
+		s.full = true;
 		assert.equal(await refused("nco"), "full");
 		s.recorders = undefined;
 		assert.equal(await refused("nco"), "off");
 		await s.db.delete(recordingRoles);
 		s.recorders = ["r1"];
-		s.barred = undefined;
+		s.full = false;
 		assert.equal(await refused("nco"), "no_role");
 		assert.deepEqual(await s.rows(), []);
 	});
@@ -275,6 +301,7 @@ describe("a start", () => {
 			channelId: "vc1",
 		});
 		assert.deepEqual(await s.rows(), []);
+		assert.equal(s.letIn.size, 0);
 		s.joinFails = false;
 		assert.ok(!("refused" in (await s.start("nco"))));
 	});
@@ -289,7 +316,34 @@ describe("a start", () => {
 		join.resolve();
 		assert.deepEqual(await start, { refused: "failed", channelId: "vc1" });
 		assert.deepEqual(await s.ended(), ["server_not_found"]);
+		assert.equal(s.letIn.size, 0);
 		assert.deepEqual(await s.stop("nco"), { refused: "none_running" });
+	});
+});
+
+describe("the recorder's access to its channel", () => {
+	it("lasts until the recording ends, by a stop or a fault", async (t) => {
+		const s = await scene(t);
+		await s.start("nco");
+		assert.deepEqual([...s.letIn], ["r1 vc1"]);
+		await s.stop("nco");
+		assert.equal(s.letIn.size, 0);
+		await s.start("nco");
+		await s.fault("vc1", "connection_lost");
+		assert.equal(s.letIn.size, 0);
+	});
+
+	it("is not taken from the next recording there by the last one's end", async (t) => {
+		const s = await scene(t);
+		await s.start("nco");
+		const out = Promise.withResolvers<void>();
+		s.lettingOut = out.promise;
+		await s.stop("nco");
+		const next = s.start("nco");
+		await s.tick(0);
+		out.resolve();
+		assert.ok(!("refused" in (await next)));
+		assert.deepEqual([...s.letIn], ["r1 vc1"]);
 	});
 });
 

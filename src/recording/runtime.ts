@@ -47,11 +47,12 @@ export type RecordingDiscord = {
 		| undefined;
 	// Undefined for anything but a voice or stage channel.
 	channelName(channelId: string): string | undefined;
-	// Why a recorder can't join a channel, if it can't.
-	barred(
-		channelId: string,
-		recorderId: string,
-	): "no_access" | "full" | undefined;
+	sees(channelId: string, memberId: string): boolean;
+	// Whether a channel has no room for a recorder.
+	full(channelId: string, recorderId: string): boolean;
+	// Lets a recorder into a channel its roles may not reach. Returns what puts
+	// the channel's permissions back. Rejects if Discord refuses.
+	letIn(channelId: string, recorderId: string): Promise<() => Promise<unknown>>;
 	// Whether a human is in a channel. Undefined while the guild is unavailable.
 	occupied(channelId: string): boolean | undefined;
 	// Posts in a channel's text chat, pinging nobody, with the Stop button of
@@ -100,6 +101,8 @@ type Running = Pick<
 	"id" | "channelId" | "channelName" | "starterId" | "startedAt" | "noticeId"
 > & {
 	capture?: Recording;
+	// Takes back the access the recorder got. Never rejects.
+	letOut?: () => Promise<unknown>;
 	activity: string[];
 	reconnecting: boolean;
 	deafened: boolean;
@@ -129,7 +132,7 @@ const asRunning = (row: typeof recordings.$inferSelect): Running => ({
 export type StartRefusal =
 	| { refused: "off" | "no_role" | "no_channel" }
 	| {
-			refused: "not_voice" | "hub" | "already" | "full" | "failed";
+			refused: "not_voice" | "hidden" | "hub" | "already" | "full" | "failed";
 			channelId: string;
 	  }
 	| { refused: "no_access"; channelId: string; recorderId: string }
@@ -166,6 +169,8 @@ export function createRecordings(
 	const running = new Map<string, Running>();
 	// The recorder that each start in progress uses, by channel ID.
 	const starting = new Map<string, string>();
+	// The recorder leaving a channel whose recording ended, by channel ID.
+	const leaving = new Map<string, Promise<unknown>>();
 	// What the last process left open, until the guild is there to tell.
 	let cutShort: Running[] = [];
 
@@ -252,7 +257,12 @@ export function createRecordings(
 		running.delete(r.channelId);
 		clearTimeout(r.timeLimit);
 		clearInterval(r.diskCheck);
-		await r.capture?.stop();
+		const stop = Promise.resolve(r.capture?.stop());
+		const left = stop.then(r.letOut).finally(() => {
+			if (leaving.get(r.channelId) === left) leaving.delete(r.channelId);
+		});
+		leaving.set(r.channelId, left);
+		await stop;
 		await finish(r, ended, new Date(), by);
 	}
 	async function finish(r: Running, ended: Ended, at: Date, by?: string) {
@@ -383,6 +393,10 @@ export function createRecordings(
 			if (!channelId) return { refused: "no_channel" };
 			const channelName = discord.channelName(channelId);
 			if (channelName === undefined) return { refused: "not_voice", channelId };
+			// Discord's picker hides these, but a hand-made request can name one, and
+			// the bot would let the recorder in.
+			if (channelId !== member.channelId && !discord.sees(channelId, userId))
+				return { refused: "hidden", channelId };
 			const [hub] = await db
 				.select({ id: hubs.id })
 				.from(hubs)
@@ -398,12 +412,29 @@ export function createRecordings(
 			const recorder = discord.recorders()?.find(({ id }) => !inUse.has(id));
 			if (!recorder) return { refused: "no_recorder", channelIds };
 			const recorderId = recorder.id;
-			const barred = discord.barred(channelId, recorderId);
-			if (barred) return { refused: barred, channelId, recorderId };
+			if (discord.full(channelId, recorderId))
+				return { refused: "full", channelId };
 			const peopled = discord.occupied(channelId);
 			starting.set(channelId, recorderId);
 			let r: Running;
+			let letOut: Running["letOut"];
 			try {
+				// The last recording here may have the same recorder, and would take
+				// back the access that this one needs.
+				await leaving.get(channelId);
+				try {
+					const undo = await discord.letIn(channelId, recorderId);
+					letOut = () =>
+						undo().catch((err: unknown) =>
+							log.warn("recorder_access_not_undone", {
+								channel_id: channelId,
+								err,
+							}),
+						);
+				} catch (err) {
+					log.warn("recorder_not_let_in", { channel_id: channelId, err });
+					return { refused: "no_access", channelId, recorderId };
+				}
 				const [row] = await db
 					.insert(recordings)
 					.values({
@@ -436,8 +467,10 @@ export function createRecordings(
 				// It ended before it was in.
 				if (r.ending) return { refused: "failed", channelId };
 				r.startedAt = new Date();
+				r.letOut = letOut;
 				running.set(channelId, r);
 			} finally {
+				if (!running.has(channelId)) await letOut?.();
 				starting.delete(channelId);
 			}
 			log.info("recording_started", {

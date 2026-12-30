@@ -14,6 +14,7 @@ import type {
 import {
 	already,
 	full,
+	hidden,
 	isHub,
 	needRole,
 	noAccess,
@@ -78,6 +79,7 @@ describe("/record start", () => {
 		[{ refused: "no_role" }, needRole],
 		[{ refused: "no_channel" }, noChannel],
 		[{ refused: "not_voice", channelId: "5" }, notVoice, vc],
+		[{ refused: "hidden", channelId: "5" }, hidden, vc],
 		[{ refused: "hub", channelId: "5" }, isHub, vc],
 		[{ refused: "already", channelId: "5" }, already, vc],
 		[{ refused: "no_recorder", channelIds: ["5", "6"] }, noRecorder, vc, other],
