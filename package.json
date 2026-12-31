@@ -18,7 +18,7 @@
 		"smoke": "node tools/smoke/main.ts"
 	},
 	"dependencies": {
-		"@discordjs/voice": "1.0.0-dev.1797379334-5f90d922d",
+		"@discordjs/voice": "1.0.0-pr-11602.1789066132-275cd4b42",
 		"@hono/node-server": "^2.1.11",
 		"@sentry/node": "^11.27.0",
 		"@snazzah/davey": "0.2.1",
