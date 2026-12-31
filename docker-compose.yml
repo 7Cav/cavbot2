@@ -13,10 +13,7 @@ services:
       CAV_API_BASE_URL: ${CAV_API_BASE_URL}
       DISCORD_TOKEN: ${DISCORD_TOKEN}
       GUILD_ID: ${GUILD_ID}
-      BM_TOKEN: ${BM_TOKEN}
-# Codespace and ENV level Secret for BM_TOKEN
       LOG_LEVEL: ${LOG_LEVEL}
-      DISCORDGO_LOG_LEVEL: ${DISCORDGO_LOG_LEVEL}
       FOXHOLE_ROLE_BASE_NAME: ${FOXHOLE_ROLE_BASE_NAME}
       SENTRY_DSN: ${SENTRY_DSN}
       APP_ENV: ${APP_ENV}
@@ -40,8 +37,7 @@ services:
       - cavbot2_recordings:/recordings
     # Shared with the postgres service, so the bot reaches its store at
     # postgres:5432. This file runs the bot locally and declares no external
-    # network. Production's stack lives on the production host, and README
-    # step 4 names the networks the bot joins there.
+    # network. Production's stack lives on the production host.
     networks:
       - cavbot2_internal
 

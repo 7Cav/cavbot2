@@ -14,14 +14,14 @@ reviews:
 
   path_instructions:
     # The maintainer's rule for every test. No repo doc holds it yet.
-    - path: "**/*_test.*"
+    - path: "**/*{_test,.test}.*"
       instructions: |
         A test pins behavior a caller sees. It goes red when that behavior
         breaks, and a plausible single mutation of the behavior is enough to
         turn it red. Flag a change detector, a test that fails when wording,
         structure, formatting or other incidental output changes while the
         behavior still meets its contract.
-    # How this repo changes an ADR. #798 amended ADR 0008 this way.
+    # How this repo changes an ADR.
     - path: "docs/adr/**"
       instructions: |
         A decision changes through a dated amendment: an "Amended YYYY-MM-DD"
@@ -29,12 +29,6 @@ reviews:
         An amendment overrides the older text it names, so read the ADR with
         its amendments and leave that older text as it stands. Say when a new
         ADR or amendment contradicts another ADR.
-    # Restates ADR 0018's rule for what counts as a bug in the check.
-    - path: "tools/errorreply/**"
-      instructions: |
-        A way past this check is a bug only when code on develop, or in this
-        PR, takes it (ADR 0018). Report one together with the code that
-        takes it. The ADR lists the ways past it that the check accepts.
 
   pre_merge_checks:
     # No repo rule asks for a doc comment on every function.

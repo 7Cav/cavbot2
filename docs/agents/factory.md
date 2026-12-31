@@ -29,7 +29,7 @@ If the user passes a ticket reference, fetch it as `docs/agents/issue-tracker.md
 
 If you're on the base, create a branch for the work.
 
-Load the `tdd` skill and build every requirement under its rules, running `go build ./...` and the touched packages' tests after each slice. Done when every requirement in the spec or tickets is built under those rules and its tests are green. A docs-only change is done once built.
+Load the `tdd` skill and build every requirement under its rules, running `pnpm check` and the touched files' tests after each slice. Done when every requirement in the spec or tickets is built under those rules and its tests are green. A docs-only change is done once built.
 
 Commit your work.
 

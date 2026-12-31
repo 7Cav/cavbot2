@@ -42,6 +42,6 @@ the maintainer's sign-off.
 
 ## SQL queries
 
-**Every value is a parameter.** gosec catches concatenated SQL and a
-formatted query held in a variable. Review checks the shape it misses:
-`fmt.Sprintf` written inside the `Query` or `Exec` call.
+**Every value is a parameter.** Drizzle's `sql` template makes each value in
+`${}` one. Review checks for what skips that: a value built into a string given
+to `execute`, `sql.raw` or the driver's `unsafe`.
