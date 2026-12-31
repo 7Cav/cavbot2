@@ -42,6 +42,6 @@ the maintainer's sign-off.
 
 ## SQL queries
 
-**Every value is a parameter.** Drizzle's `sql` template makes each `${}` one.
-Review checks for what skips that: a value built into the string given to
-`sql.raw` or the driver's `unsafe`.
+**Every value is a parameter.** Drizzle's `sql` template makes each value in
+`${}` one. Review checks for what skips that: a value built into a string given
+to `execute`, `sql.raw` or the driver's `unsafe`.
