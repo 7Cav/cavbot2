@@ -25,8 +25,8 @@ jobs:
 
       # Majors are deliberately excluded — dependabot.yml keeps them as
       # individual PRs so they get scrutinized on their own. So are the voice
-      # library and its call encryption: ADR 0013 wants a real call recorded
-      # before the pin moves, which the gate can't do.
+      # library, which ADR 0013 wants tried on a real call first, and davey, its
+      # call encryption. The gate can't make a call.
       - name: Enable auto-merge for minor and patch updates
         if: >-
           steps.metadata.outputs.update-type != 'version-update:semver-major'
