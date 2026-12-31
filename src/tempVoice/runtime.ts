@@ -190,9 +190,7 @@ type DiscordRefusal =
 	| { refused: "discord"; cause: SpawnFailure };
 
 export type RenameRefusal =
-	| VoiceRefusal
-	| DiscordRefusal
-	| { refused: "not_allowed" };
+	VoiceRefusal | DiscordRefusal | { refused: "not_allowed" };
 export type LockRefusal =
 	| VoiceRefusal
 	| DiscordRefusal
