@@ -25,14 +25,15 @@
 --    image, without starting it:
 --    docker compose run --rm cavbot2 node -e 'import("/app/src/db/index.ts").then((m) => m.migrateDatabase())'
 -- 5. docker compose exec -T postgres psql -U cavbot -d cavbot -v ON_ERROR_STOP=1 < deprecated/cutover.sql
--- 6. Only once step 5 has printed COMMIT, empty the recordings volume and give
---    it to the image's user. This deletes every file of every recording the Go
---    bot made, and nothing brings them back. You can still go back to the Go
---    bot after this, but without its old recordings:
---    docker compose run --rm --no-deps --user root cavbot2 sh -c 'find /recordings -mindepth 1 -delete && chown node: /recordings'
---    The volume belongs to root, as the Go bot ran as root, so this bot can't
---    write to it. Both bots also name a recording's folder by its ID from 1,
---    so a new recording would land among an old one's files.
+-- 6. Only once step 5 has printed COMMIT, empty the recordings volume. This
+--    deletes every file of every recording the Go bot made, and nothing brings
+--    them back. You can still go back to the Go bot after this, but without its
+--    old recordings:
+--    docker compose run --rm --no-deps cavbot2 sh -c 'find /recordings -mindepth 1 -delete && touch /recordings/w && rm /recordings/w'
+--    Both bots name a recording's folder by its ID from 1, so a new recording
+--    would land among an old one's files. The command runs as the stack's own
+--    user, 65534 in production, which owns the volume there. Don't add
+--    --user root: production drops every capability, so root can't delete there.
 -- 7. Start the TypeScript bot:
 --    docker compose up -d cavbot2
 --
