@@ -24,9 +24,14 @@ jobs:
         uses: dependabot/fetch-metadata@v3.1.0
 
       # Majors are deliberately excluded — dependabot.yml keeps them as
-      # individual PRs so they get scrutinized on their own.
+      # individual PRs so they get scrutinized on their own. So are the voice
+      # library, which ADR 0013 wants tried on a real call first, and davey, its
+      # call encryption. The gate can't make a call.
       - name: Enable auto-merge for minor and patch updates
-        if: steps.metadata.outputs.update-type != 'version-update:semver-major'
+        if: >-
+          steps.metadata.outputs.update-type != 'version-update:semver-major'
+          && !contains(steps.metadata.outputs.dependency-names, '@discordjs/voice')
+          && !contains(steps.metadata.outputs.dependency-names, '@snazzah/davey')
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}

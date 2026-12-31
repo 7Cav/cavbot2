@@ -10,14 +10,17 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
-    # ADR 0013 wants a real call recorded before the voice library's pin moves,
-    # which the gate can't do. davey is its call encryption, so it needs the
-    # same check. An ignored package gets no PR, so none auto-merges.
+    # ADR 0013 pins a dev build until a stable release has its fixes. Dev and
+    # PR builds of 1.0.0 sort below it, so only a stable release opens a PR.
     ignore:
       - dependency-name: "@discordjs/voice"
-      - dependency-name: "@snazzah/davey*"
+        versions: ["<1.0.0"]
     groups:
       npm-minor-patch:
+        # Each gets its own PR, which dependabot_auto_merge.yml leaves alone.
+        exclude-patterns:
+          - "@discordjs/voice"
+          - "@snazzah/davey*"
         update-types:
           - "minor"
           - "patch"
