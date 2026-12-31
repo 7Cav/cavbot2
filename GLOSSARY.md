@@ -750,7 +750,7 @@ _Avoid_: recording panel (the panel is the web UI), banner, announcement.
 ## Discord metrics
 
 How the Discord server is used, counted in group totals and never per member
-(ADR 0021).
+(ADR 0021, in `deprecated/`).
 
 **Metrics page**:
 The panel page that shows panel admins the server's Discord activity in
@@ -776,7 +776,7 @@ _Avoid_: current week (the one still running).
 ## Joiners
 
 New members of the Discord server, named to the people who welcome them
-(ADR 0021).
+(ADR 0021, in `deprecated/`).
 
 **AO**:
 One of the regiment's games. The Joiners page names it by its AO role's
