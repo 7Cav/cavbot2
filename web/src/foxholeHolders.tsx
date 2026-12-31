@@ -43,10 +43,7 @@ const memberListRefusal =
 
 // What a save did that the list alone doesn't show.
 type Result =
-	| { skipped: Holder[] }
-	| { cleared: Names }
-	| { refused: string }
-	| undefined;
+	{ skipped: Holder[] } | { cleared: Names } | { refused: string } | undefined;
 
 function ResultLine({ result }: { result: Result }) {
 	if (!result) return null;

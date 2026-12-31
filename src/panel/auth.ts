@@ -136,9 +136,7 @@ export type GroupCheck =
 	| { outcome: "unavailable"; err: unknown };
 
 export type Exchange =
-	| { token: string }
-	| { refused: number }
-	| { unavailable: unknown };
+	{ token: string } | { refused: number } | { unavailable: unknown };
 
 export function forumClient(config: PanelConfig, fetcher: typeof fetch) {
 	const redirectUri = `${config.baseUrl}/auth/callback`;

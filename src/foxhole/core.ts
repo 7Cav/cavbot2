@@ -327,8 +327,7 @@ export type UnmatchedLine = { line: number; text: string } & (
 // add's lines that add nobody, and a roster add's troopers with no Discord
 // account.
 export type Unmatched =
-	| UnmatchedLine
-	| { trooper: string; reason: "no-discord" };
+	UnmatchedLine | { trooper: string; reason: "no-discord" };
 
 export type ActionKind = "add" | "removal" | "roster_add" | "purge" | "re_add";
 

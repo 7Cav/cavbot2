@@ -11,12 +11,7 @@ import type { EndReason } from "./recorder.ts";
 
 // How a recording ended, as its row keeps it.
 export type Ended =
-	| EndReason
-	| "member"
-	| "empty"
-	| "time_limit"
-	| "disk_full"
-	| "restart";
+	EndReason | "member" | "empty" | "time_limit" | "disk_full" | "restart";
 
 export const endedWords: Record<Ended, string> = {
 	member: "a member stopped it",
