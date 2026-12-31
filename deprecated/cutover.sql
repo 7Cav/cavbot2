@@ -28,12 +28,14 @@
 -- 6. Only once step 5 has printed COMMIT, empty the recordings volume. This
 --    deletes every file of every recording the Go bot made, and nothing brings
 --    them back. You can still go back to the Go bot after this, but without its
---    old recordings:
---    docker compose run --rm --no-deps cavbot2 sh -c 'find /recordings -mindepth 1 -delete && touch /recordings/w && rm /recordings/w'
+--    old recordings. It worked if it prints "emptied":
+--    docker compose run --rm --no-deps cavbot2 sh -c 'find /recordings -mindepth 1 -delete; touch /recordings/.keep && [ "$(ls -A /recordings)" = .keep ] && echo emptied'
 --    Both bots name a recording's folder by its ID from 1, so a new recording
 --    would land among an old one's files. The command runs as the stack's own
 --    user, 65534 in production, which owns the volume there. Don't add
 --    --user root: production drops every capability, so root can't delete there.
+--    Leave .keep in place. Docker gives an empty volume to the image's user,
+--    node, when a container starts, and the bot then can't write to it.
 -- 7. Start the TypeScript bot:
 --    docker compose up -d cavbot2
 --
