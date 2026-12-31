@@ -4,21 +4,21 @@
 # major bumps land as individual PRs so they get scrutinized on their own.
 version: 2
 updates:
-  - package-ecosystem: "gomod"
+  - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
     cooldown:
       default-days: 7
     groups:
-      go-minor-patch:
+      npm-minor-patch:
         update-types:
           - "minor"
           - "patch"
     open-pull-requests-limit: 5
     labels:
       - "dependencies"
-      - "go"
+      - "javascript"
 
   - package-ecosystem: "github-actions"
     directory: "/"

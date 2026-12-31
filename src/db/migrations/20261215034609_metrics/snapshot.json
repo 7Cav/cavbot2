@@ -1,0 +1,796 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "5ffb41f7-d876-4f8b-9c2f-3e7672795bf7",
+  "prevIds": [
+    "55e90bb2-b975-41ab-9633-cc91d6df4a12"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "bot",
+        "metric_member_events"
+      ],
+      "writes": [
+        "s|tbl|bot.metric_member_events",
+        "n|tbl|bot.metric_member_events",
+        "e|tbl|bot.metric_member_events",
+        "n|rel|bot.metric_member_events",
+        "n|type|bot.metric_member_events",
+        "n|rel|bot.metric_member_events_pkey"
+      ],
+      "reads": [
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "bot",
+        "metric_messages"
+      ],
+      "writes": [
+        "s|tbl|bot.metric_messages",
+        "n|tbl|bot.metric_messages",
+        "e|tbl|bot.metric_messages",
+        "n|rel|bot.metric_messages",
+        "n|type|bot.metric_messages",
+        "n|rel|bot.metric_messages_pkey"
+      ],
+      "reads": [
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "bot",
+        "metric_state"
+      ],
+      "writes": [
+        "s|tbl|bot.metric_state",
+        "n|tbl|bot.metric_state",
+        "e|tbl|bot.metric_state",
+        "n|rel|bot.metric_state",
+        "n|type|bot.metric_state",
+        "n|rel|bot.metric_state_pkey"
+      ],
+      "reads": [
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "bot",
+        "metric_voice_sessions"
+      ],
+      "writes": [
+        "s|tbl|bot.metric_voice_sessions",
+        "n|tbl|bot.metric_voice_sessions",
+        "e|tbl|bot.metric_voice_sessions",
+        "n|rel|bot.metric_voice_sessions",
+        "n|type|bot.metric_voice_sessions",
+        "n|rel|bot.metric_voice_sessions_pkey"
+      ],
+      "reads": [
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "bot",
+        "metric_weeks"
+      ],
+      "writes": [
+        "s|tbl|bot.metric_weeks",
+        "n|tbl|bot.metric_weeks",
+        "e|tbl|bot.metric_weeks",
+        "n|rel|bot.metric_weeks",
+        "n|type|bot.metric_weeks",
+        "n|rel|bot.metric_weeks_pkey"
+      ],
+      "reads": [
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "bot",
+        "metric_member_events",
+        "metric_member_events_at"
+      ],
+      "writes": [
+        "s|idx|bot.metric_member_events_at",
+        "n|idx|bot.metric_member_events_at",
+        "e|idx|bot.metric_member_events_at",
+        "n|rel|bot.metric_member_events_at"
+      ],
+      "reads": [
+        "n|tbl|bot.metric_member_events",
+        "n|sch|bot",
+        "n|col|bot.metric_member_events.at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "bot",
+        "metric_messages",
+        "metric_messages_sent_at"
+      ],
+      "writes": [
+        "s|idx|bot.metric_messages_sent_at",
+        "n|idx|bot.metric_messages_sent_at",
+        "e|idx|bot.metric_messages_sent_at",
+        "n|rel|bot.metric_messages_sent_at"
+      ],
+      "reads": [
+        "n|tbl|bot.metric_messages",
+        "n|sch|bot",
+        "n|col|bot.metric_messages.sent_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "bot",
+        "metric_voice_sessions",
+        "metric_voice_sessions_open"
+      ],
+      "writes": [
+        "s|idx|bot.metric_voice_sessions_open",
+        "n|idx|bot.metric_voice_sessions_open",
+        "e|idx|bot.metric_voice_sessions_open",
+        "n|rel|bot.metric_voice_sessions_open"
+      ],
+      "reads": [
+        "n|tbl|bot.metric_voice_sessions",
+        "n|sch|bot",
+        "n|col|bot.metric_voice_sessions.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "bot",
+        "metric_voice_sessions",
+        "metric_voice_sessions_started_at"
+      ],
+      "writes": [
+        "s|idx|bot.metric_voice_sessions_started_at",
+        "n|idx|bot.metric_voice_sessions_started_at",
+        "e|idx|bot.metric_voice_sessions_started_at",
+        "n|rel|bot.metric_voice_sessions_started_at"
+      ],
+      "reads": [
+        "n|tbl|bot.metric_voice_sessions",
+        "n|sch|bot",
+        "n|col|bot.metric_voice_sessions.started_at"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "name": "metric_member_events",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "name": "metric_messages",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "name": "metric_state",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "name": "metric_voice_sessions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "name": "metric_weeks",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_member_events",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_member_events",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_member_events",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_messages",
+        "name": "message_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_messages",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_messages",
+        "name": "category_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_messages",
+        "name": "sent_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_messages",
+        "name": "addressed_ids",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_state",
+        "name": "one",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_state",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_state",
+        "name": "backfilled_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": {
+          "type": "always",
+          "name": "metric_voice_sessions_id_seq",
+          "increment": "1",
+          "startWith": "1",
+          "minValue": "1",
+          "maxValue": "2147483647",
+          "cache": 1,
+          "cycle": false
+        },
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "channel_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "category_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "role_ids",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "started_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "ended_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_weeks",
+        "name": "week",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_weeks",
+        "name": "category_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_weeks",
+        "name": "messages",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_weeks",
+        "name": "voice_seconds",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_weeks",
+        "name": "voice_people",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_weeks",
+        "name": "active",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_member_events",
+        "name": "metric_member_events_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_messages",
+        "name": "metric_messages_sent_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "sent_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "metric_voice_sessions_open",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "\"ended_at\" is null",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "metric_voice_sessions_started_at",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "started_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_member_events",
+        "name": "metric_member_events_pkey",
+        "columns": [
+          "user_id",
+          "kind",
+          "at"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_weeks",
+        "name": "metric_weeks_pkey",
+        "columns": [
+          "week",
+          "category_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_messages",
+        "name": "metric_messages_pkey",
+        "columns": [
+          "message_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_state",
+        "name": "metric_state_pkey",
+        "columns": [
+          "one"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_voice_sessions",
+        "name": "metric_voice_sessions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "metric_state",
+        "name": "metric_state_one_row",
+        "value": "\"one\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

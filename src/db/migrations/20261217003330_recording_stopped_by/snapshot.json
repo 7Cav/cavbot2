@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "6aa1f4d8-f07f-49c5-a6f4-a8b097f6b462",
+  "prevIds": [
+    "f1c38f8c-0f95-4bf7-ba33-b9e694c4d48e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "bot",
+        "recordings",
+        "stopped_by_name"
+      ],
+      "writes": [
+        "s|col|bot.recordings.stopped_by_name",
+        "n|col|bot.recordings.stopped_by_name",
+        "e|col|bot.recordings.stopped_by_name"
+      ],
+      "reads": [
+        "n|tbl|bot.recordings",
+        "n|sch|bot"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "recordings",
+        "name": "stopped_by_name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

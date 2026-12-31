@@ -1,29 +1,33 @@
-# This tag names the Go that CI, the gate and the image run on (ADR 0005), so
-# moving to a new Go, by hand or by a Dependabot update, changes this line
-# alone. Keep it one exact release. The gate fails a floating tag such as
-# golang:1.27, and fails a toolchain line in go.mod.
-FROM golang:1.27.4 AS builder
+FROM node:26-alpine AS deps
+WORKDIR /app
+# pnpm switches itself to the version package.json's packageManager names.
+RUN npm install --global pnpm
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --prod --frozen-lockfile
 
+# The panel's client, built here so its packages, all dev dependencies, stay
+# out of the image.
+FROM node:26-alpine AS web
+WORKDIR /app
+RUN npm install --global pnpm
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+COPY vite.config.ts ./
+COPY web ./web
+RUN pnpm build
+
+FROM node:26-alpine
+WORKDIR /app
+# Builds a recording's mix.
+RUN apk add --no-cache ffmpeg
+# The release tag, which the panel shows.
 ARG VERSION=dev
-
-WORKDIR /app
-
-COPY go.mod go.sum ./
-
-RUN go mod download
-
-COPY . .
-
-RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w -X main.Version=${VERSION}" -o main .
-
-FROM alpine:latest
-
-# ffmpeg builds each recording's mix (spec #381). Running it here fails the
-# build of an image that couldn't.
-RUN apk add --no-cache ffmpeg && ffmpeg -version
-
-WORKDIR /app
-
-COPY --from=builder /app/main .
-
-CMD ["./main"]
+ENV NODE_ENV=production VERSION=$VERSION
+COPY --from=deps /app/node_modules ./node_modules
+COPY package.json ./
+COPY src ./src
+COPY --from=web /app/web/dist ./web/dist
+# A new recordings volume takes its owner from this folder.
+RUN install -d -o node /recordings
+USER node
+CMD ["node", "src/index.ts"]

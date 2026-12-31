@@ -134,10 +134,10 @@ A UTC calendar date after a trooper's last forum post, up to and including
 today, that none of their LOAs covers.
 
 **LOA tag**:
-The [LOA] or [LOA needs review] mark on a trooper's /awol row, linked to the
-LOA's thread when the bot knows it. [LOA] marks an LOA that includes today,
-and [LOA needs review] marks a needs-review LOA that a leader reads before
-acting on the row.
+The "LOA" or "LOA needs review" mark at the end of a trooper's /awol row,
+linked to the LOA's thread when the bot knows it. "LOA" marks an LOA that
+includes today, and puts the row under "On LOA". "LOA needs review" marks a
+needs-review LOA that a leader reads before acting on the row.
 _Avoid_: tag on its own, which is a picker's selected item; flag, a holder
 list row's mark; badge.
 
@@ -222,8 +222,8 @@ for the role).
 
 **Foxhole page**:
 The panel page that lists every Foxhole role holder and approved Foxholer
-with their notes, and starts Foxhole actions. Its second view
-is the no-role view.
+with their notes, and starts Foxhole actions. Its tabs hold the holder
+list, the no-role view, the action blocks and its change log.
 _Avoid_: warden page, warden dashboard.
 
 **Holder list**:
@@ -234,9 +234,8 @@ guild).
 
 **Selection**:
 The members a Foxhole manager has ticked in the holder list. It lasts
-through searches, filters, visits to the no-role view and reloads of the
-page, and ends when an Approve, a Clear approval or a removal made from it
-goes ahead.
+through searches, filters and tab switches but not a reload, and ends
+when an Approve, a Clear approval or a removal made from it goes ahead.
 _Avoid_: ticked members, selected set. A picker's selected set is its
 stored items.
 
@@ -251,7 +250,7 @@ members, Add a unit's roster and After a war.
 _Avoid_: action panel, action form.
 
 **No-role view**:
-The Foxhole page's second view, which lists the members with a note who hold
+The Foxhole page's No role tab, which lists the members with a note who hold
 no Foxhole role and have no approval.
 _Avoid_: holder list (nobody in it holds a Foxhole role).
 
@@ -272,8 +271,7 @@ _Avoid_: member cache, roster (a unit's roster is a different list).
 **Foxhole action**:
 One change to who holds the Foxhole roles, made on the Foxhole page or by a
 `/foxhole` command: an add, a removal, a roster add, a purge or a re-add of
-the approved Foxholers. One started on the page never runs alongside
-another from either path, though two commands may still run together.
+the approved Foxholers. No two run at once, whichever path started them.
 _Avoid_: bulk action, job, task, operation, lock (a spawned channel's
 state, not the rule that keeps two actions apart), starter for who started
 one (a recording's).
@@ -282,7 +280,9 @@ one (a recording's).
 The record of one Foxhole action started on the Foxhole page, and that
 action's change log entry. It names who started the action and how it
 ended, and lists the members it changed, skipped, failed on and never
-attempted.
+attempted, a roster add's by forum username. It also keeps what its
+preview showed that names no member: an add's pasted lines that added
+nobody, and a roster add's troopers with no Discord account.
 _Avoid_: summary, results, receipt.
 
 **Latest report**:
@@ -292,8 +292,9 @@ _Avoid_: current report, last report. "Last" can read as the final one.
 
 **Retry**:
 Starting a finished Foxhole action again on only the members its report
-missed: those it failed on, then those it never attempted. It opens that
-action's preview, or a purge's or re-add's confirmation, holding only them.
+missed: those it failed on, then those it never attempted. It opens a
+preview holding only them, even for a re-add, which has no preview of its
+own.
 _Avoid_: re-run, resume, re-add (giving approved Foxholers their roles back
 after a war).
 
@@ -342,8 +343,8 @@ _Avoid_: infraction (MEE6's word, kept only in command and button names),
 strike.
 
 **Immune role**:
-A role whose holders `/warn` refuses, set by a panel admin in the Settings
-page's Warnings section.
+A role whose holders `/warn` refuses. A panel admin sets the immune roles on
+the Settings page.
 _Avoid_: protected role, exempt role.
 
 ## Temporary voice channels
@@ -395,20 +396,11 @@ record is never touched.
 _Avoid_: adoption, orphan sweep, recovery, reap, resync.
 
 **Spawn in flight**:
-A spawned channel from the moment Discord confirms its create until its row
-write or compensating delete finishes. A restart sweep that overlaps this
-interval leaves the channel alone until that sweep also finishes.
+A spawned channel from the moment Discord confirms its create until the bot
+sees the creator inside, or finishes its compensating delete. A restart sweep
+that overlaps this interval leaves the channel alone.
 _Avoid_: pending spawn, unsettled channel, protected channel, marked
 channel.
-
-**Stale voice state**:
-The bot's record of which channel a member is in, or of who is in a spawned
-channel, at a moment when Discord has already reported a change the bot has
-not yet applied. Discord reports changes in order; the bot applies them in
-no fixed order, so the record can lag. Before it creates, moves or deletes,
-the bot checks Discord's current state and goes ahead only if the record it
-decided on still holds at that check.
-_Avoid_: stale event, out-of-order event, late event, race.
 
 **Ownership notice**:
 The bot message in a spawned channel's text chat that names the current
@@ -521,9 +513,8 @@ _Avoid_: create failure, failed create, failed join, refused join.
 **Preview**:
 What the panel shows of a change before making it, with the Confirm that
 makes it. Removing a hub, deleting a recording and every Foxhole action but a
-re-add have one. So does a rank roles save that stops anyone counting as a
-Cav member. A purge's, like a Retry's of a purge or re-add, is called its
-confirmation.
+re-add have one, and so does a Retry of a re-add. So does a rank roles save
+that stops anyone counting as a Cav member.
 _Avoid_: dry run, summary.
 
 **Save**:
@@ -543,17 +534,17 @@ _Avoid_: rejection, error reply (which also covers a run that failed after
 it started).
 
 **Unsaved edit**:
-What a panel user typed into a form and has not saved, which the panel
-brings back marked not saved yet. A Foxhole note the panel keeps through a
-sign-in is one.
+What a panel user typed into a form and has not saved. It stays in the form
+when a save fails or the session has ended, and a reload drops it.
 _Avoid_: draft, kept values, kept note.
 
 **Change log**:
 The panel's record of each change made through it: who made it, when, and
 what changed. Every save that takes effect has one entry, holding the old
-and new values, except a recording's deletion. Every Foxhole action started
+and new values, except a recording's deletion and what is done to its share
+link. Every Foxhole action started
 on the Foxhole page has one too, its report. Each hub's form shows the hub's
-own entries, and each removed hub's row on the Hubs page shows that hub's,
+own entries, and each removed hub's entry on the Hubs page opens that hub's,
 its removal included. The guild-wide moderator section and each section of
 the Settings page show the entries of their own saves, which reference no
 hub, and the Foxhole page shows its own. A change made by a command or by
@@ -612,14 +603,14 @@ _Avoid_: user outside the admin groups (a Foxhole manager is one too), user
 in neither group, user in no group, guest, unprivileged user.
 
 **No-access page**:
-The panel page for a request the visitor's forum groups don't allow, or for
-a recording they didn't start.
+The panel page for a request the visitor's forum groups don't allow. A
+recording they didn't start is not one: it reads as one that doesn't exist.
 _Avoid_: forbidden page, access denied page, 403 page.
 
 **Settings page**:
 The panel page where a panel admin sets the guild-wide settings that belong
-to no hub: the rank roles, the recording roles, the AO roles, the Foxhole
-group and the Joiners groups.
+to no hub: the rank roles, the recording roles, the immune roles, the AO
+roles, the Foxhole group and the Joiners groups.
 _Avoid_: admin page, config page, preferences.
 
 **Rail**:
@@ -654,35 +645,43 @@ keeps what each speaker said as a separate track.
 **Recording**:
 The audio of one voice channel captured by a recorder from the moment its
 starter starts it until it stops, kept as one track per speaker and a mix.
+It stops by itself at 6 hours, or at once when nobody is left to record.
 A channel has one recording at a time, so a start in a channel already
 being recorded is refused. Deleted 30 days after it stops, or sooner, whole,
 by its starter or a panel admin.
 _Avoid_: session, capture, craig (as a verb).
 
 **Starter**:
-The Cav member holding a recording role who started a recording. Apart from
-panel admins, the only person who can pull it from the panel.
+The member who started a recording, which takes a recording role. They can
+always stop it. Apart from panel admins, the only person who can pull it from
+the panel, unless one of them makes a share link.
 _Avoid_: owner (a spawned channel's), host, requester, recorder.
 
 **Recorder**:
 A Discord account, separate from the bot's own, that joins a channel to
 record it and is in voice only while it records. Each records one channel at
-a time, so a recording starts only when a recorder is free. Temp VC never
-counts a recorder as an occupant. With none configured, nobody can record.
+a time, so a recording starts only when a recorder is free. Temp VC takes no
+notice of one: it spawns no channel, and is never an occupant, a guest or an
+owner. With none configured, nobody can record.
 _Avoid_: recording bot, Craig, the bot (for this account).
 
 **Offline recorder**:
-A recorder logged out of Discord and logging back in by itself, after a
-recording cut short for any reason but a server deafen, after a leave of its
-channel that hung, or since its first login at startup failed. A start that finds no free recorder online waits for
-one.
+A recorder with no gateway session, so it is not free. One in a gateway
+outage comes back by itself. One whose login at startup failed, as on a bad
+token, stays offline until the bot restarts.
 _Avoid_: reconnecting recorder, restarting recorder.
 
 **Recording role**:
-A Discord role, set once for the guild in the panel, whose holders may stop a
-recording in a channel they are in, and start one if they are Cav members.
-With none set, nobody can record.
+A Discord role, set once for the guild in the panel, whose holders may start a
+recording and stop any recording, from anywhere. With none set, nobody can
+record.
 _Avoid_: recorder role, record permission, recording permission.
+
+**Capture**:
+The raw file of a recording, holding every packet its recorder heard and when
+each arrived. The bot builds the tracks from it once the recording ends, and
+can build them again.
+_Avoid_: raw recording, dump, log.
 
 **Track**:
 One speaker's audio for the whole of a recording, silent wherever they were
@@ -691,18 +690,10 @@ speaker who leaves and rejoins keeps one track.
 _Avoid_: stream, channel (that is Discord's), file.
 
 **Speaker**:
-Anyone the recorder heard during a recording. They stay a speaker when their
-track was lost, so the recording still says who was in the room. Not
-necessarily a Cav member: an applicant in an S2 interview is a speaker. A
-recruit holds the `RCT` rank role, so is a Cav member; an applicant holds
-none.
+Anyone the recorder heard during a recording. Not necessarily a Cav member:
+an applicant in an S2 interview is a speaker. A recruit holds the `RCT` rank
+role, so is a Cav member; an applicant holds none.
 _Avoid_: participant, attendee, member (for this role).
-
-**Lost track**:
-A speaker's track the recorder could not keep writing, so their audio is
-gone or stops early. The speaker stays listed, and the recording says so
-beside their name wherever it names its speakers.
-_Avoid_: missing track, failed track, broken track.
 
 **Gap**:
 A stretch of a recording when the recorder could not hear the channel,
@@ -710,7 +701,7 @@ because its connection to the voice server dropped, the call moved to a
 voice server it had not reached yet, its encryption setup stalled, nothing
 came from the voice server, nothing it received could be decrypted, or
 someone server-deafened it. Every track is silent there, whether or not
-anyone spoke. One that reaches 10 seconds ends the recording as cut short.
+anyone spoke.
 _Avoid_: dropout, outage, stall (one cause of a gap).
 
 **Mix**:
@@ -719,16 +710,16 @@ recording stops. A recording with no speakers has no mix.
 _Avoid_: mixdown, combined track, merged audio.
 
 **Info file**:
-The text file kept with a recording, and in its zip, that names its title,
-channel, starter, start and stop times in Zulu, how it ended, and each
-speaker's display name and Discord ID, marking a lost track.
+The text file kept with a recording that names its channel, starter, start
+and stop times in Zulu, how it ended, and each speaker's display name and
+Discord ID.
 _Avoid_: metadata, manifest, readme.
 
 **Cut-short recording**:
-A recording that ended because the bot shut down or crashed, or because the
-recorder could not hear the channel for 10 seconds, rather than by a stop,
-the time cap, or the last person leaving. What it captured up to then is
-kept.
+A recording that ended because the bot shut down or crashed, or by a fault:
+the recorder could not get its connection or its encryption back, heard
+nobody in the first minute, or could not write the capture. What it captured
+up to then is kept.
 _Avoid_: failed recording, aborted recording, broken recording.
 
 **Recordings page**:
@@ -736,17 +727,24 @@ The panel page every signed-in forum user opens, listing the recordings they
 started, with each one's downloads, its deletion date and a Delete that
 removes it sooner. One who started none reads that there are none yet.
 One the panel can't yet find in Discord reads why, and what to do.
-A panel admin can switch it to every recording. The link a recording notice gets at stop opens the recording here.
+A panel admin can switch it to every recording. The link the starter gets at the start opens the recording here.
 _Avoid_: recordings dashboard, recordings list.
+
+**Share link**:
+A link that opens one recording's channel, times and downloads with no
+sign-in, for anyone who has it. Its starter or a panel admin makes it, and
+either can turn it off. It ends with the recording, and a new one never has an
+old one's address. Nobody can delete with it. Its page names the starter and
+the speakers and shows no Discord ID, so its zip leaves out the info file.
+_Avoid_: public link, guest link, token.
 
 **Recording notice**:
 The bot message in the recorded channel's text chat that says a recording is
-running, names its starter, and carries the control to stop it. Posted at
-start, taken down if the start then fails, and edited at stop to say it
-stopped, or that it was cut short, with a link to the recording in the
-panel. The starter gets that link by DM as well when the channel is a
-spawned channel, since its hub's delete delay takes the notice away once
-everyone has left, and instead when the notice is gone by then.
+running, names its starter and who can download it, and carries the Stop
+button. Posted once the recorder is in the channel. It lists what happened
+with the time into the recording, such as a reconnect, and at the stop it
+says why. A recording goes on when its notice is gone. The starter gets the
+link to the recording in the panel by DM, and in the reply to their command.
 _Avoid_: recording panel (the panel is the web UI), banner, announcement.
 
 ## Discord metrics
@@ -778,7 +776,7 @@ _Avoid_: current week (the one still running).
 ## Joiners
 
 New members of the Discord server, named to the people who welcome them
-(ADR 0022).
+(ADR 0021).
 
 **AO**:
 One of the regiment's games. The Joiners page names it by its AO role's
@@ -864,8 +862,7 @@ _Avoid_: crash, boot failure, startup panic.
 **Gateway outage**:
 The span from a gateway session, the bot's own or a recorder's, losing its
 connection to Discord, other than by a close on purpose as at shutdown,
-until Discord next answers the session with READY or RESUMED. An offline
-recorder is in one until it logs back in. One that lasts a minute sends one
-Sentry event however long it goes on, and one that ends sooner sends
-nothing.
+until Discord next answers the session with READY or RESUMED. One that lasts
+a minute sends one Sentry event however long it goes on, and one that ends
+sooner sends nothing.
 _Avoid_: disconnect (the moment it starts), downtime.

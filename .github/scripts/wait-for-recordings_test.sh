@@ -67,12 +67,11 @@ run_check '{"recording":true}' '{"recording":true}' '{"recording":false}'
 ((calls >= 3)) || fail "went ahead after $calls polls, while a recording still ran"
 [[ ! -e $OVERRUN ]] || fail "still waiting after the recording stopped"
 
-# The build running when the first release with the wait deploys has no
-# status route, so it sends the poll to sign in.
-case_name="a build with no status route doesn't hold the deploy"
-run_check '<a href="/signin?next=%2Frecording-status">See Other</a>.'
+# The panel answers an address it doesn't know with the client's page.
+case_name="a build with no status endpoint doesn't hold the deploy"
+run_check '<!doctype html><html lang="en"><title>CavBot2</title></html>'
 [[ $code -eq 0 ]] || fail "exit $code, want 0"
-[[ ! -e $OVERRUN ]] || fail "still waiting on a build with no status route"
+[[ ! -e $OVERRUN ]] || fail "still waiting on a build with no status endpoint"
 
 case_name="a panel that doesn't answer doesn't hold the deploy"
 run_check FAIL

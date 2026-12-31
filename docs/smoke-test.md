@@ -4,7 +4,7 @@ A smoke test runs a change on the test guild, where the bot is on the live
 gateway and the panel is in a real browser. CI reaches neither. Every change a
 member or panel user can see gets one before the release that ships it: a
 slash command, a panel page, or what the bot does to channels, roles and
-messages (ADR 0015).
+messages.
 
 A smoke test has two halves. The PR that makes the change writes its check
 list (step 1) and carries the `needs-smoke` label. A smoke pass (steps 2 to 6)
@@ -13,8 +13,9 @@ runs the check lists of one or more PRs on one build: an open PR's branch, or
 run passes on `develop` until no merged PR carries the label.
 
 You run every step of a pass and write the report. The person you work for
-comes in at two points only, and the step that needs them says so: consent on
-the real forum, and slash commands that post as them.
+comes in at three points only, and the step that needs them says so: consent on
+the real forum, slash commands that post as them, and their alt account's
+sign-in.
 
 ## 1. Write the check list
 
@@ -47,33 +48,26 @@ collect each one's **Smoke checks** section.
 gh pr list --state merged --label needs-smoke --json number,title --jq '.[] | "#\(.number) \(.title)"'
 ```
 
-Then start the bot:
+Then start the bot. In a new worktree, run `pnpm install` first.
 
 ```bash
-go run ./tools/smoke up
+pnpm smoke up
 ```
 
-`up` builds this worktree and starts the bot on the test guild, with the panel
-at <http://localhost:8080>. It reads the credentials from the main checkout's
-`.env` and prints variable names only. One run at a time exists across all
-worktrees, since one bot token is one gateway connection. When another worktree holds
-the run, `up` names it, and `go run ./tools/smoke down` stops it from
-anywhere. Start every bot through the tool, so the lock covers it.
-`go run ./tools/smoke help` lists the commands and flags.
+`up` builds the panel's client and starts this worktree's bot on the test
+guild, with the panel at <http://localhost:8080> and its Postgres in Docker.
+It reads the credentials from the main checkout's `.env` and prints variable
+names only. One run at a time exists across all worktrees, since one bot token
+is one gateway connection. When another worktree holds the run, `up` names it,
+and `pnpm smoke down` stops it from anywhere. Start every bot through the
+tool, so the lock covers it. `pnpm smoke help` lists the commands and flags.
 
-The ready block's `recorders` line counts the recorders that connected. A
-check needs one for each channel it records at the same time. The `mixes`
-line says whether the bot can build a mix. When your list has a recording
-check and those lines say it can't run, set up what the first-run note under
-"When `up` fails" lists, then `down` and `up` again. If you can't,
-write the check down as unreachable, with the line as its reason.
-`go run ./tools/smoke status` shows the same lines while the run is up, with
-the recorders counted so far. A recorder whose first login failed counts once
-it logs in, and one that logs back in after a cut short still counts once.
-`status` stops counting a recorder once Discord refuses its token as it logs
-back in, and names it as out. It stays out until you reset the token and run
-`down` and `up`. The README's troubleshooting row for
-`Discord refused the recorder's token` says how to reset it.
+A recording check needs one recorder for each channel it records at the same
+time. The bot logs `recorder_ready` for each one that logged in, which
+`pnpm smoke logs` shows. If a
+recorder is missing, set up what the first-run note under "When `up` fails"
+lists, then `down` and `up` again. If you can't, write the check down as
+unreachable, with the reason.
 
 Done when `up` prints `ready` and the build, such as `smoke-09dccef`, and
 every recording check on your list can run or has its reason.
@@ -82,9 +76,8 @@ every recording check on your list can run or has its reason.
 
 Drive each check the way your list says, and write down what you saw.
 
-**Panel.** Open <http://localhost:8080> in the built-in browser pane with
-`preview_start`, sign in through the fake forum, and pick the persona the
-check needs:
+**Panel.** Open <http://localhost:8080> in a browser, sign in through the
+fake forum, and pick the persona the check needs:
 
 | Persona | Lands on |
 |---------|----------|
@@ -96,15 +89,15 @@ check needs:
 Joiners groups, so a Forum groups save from an earlier run doesn't change
 where the personas land.
 
-Sign out from the rail to switch persona. `go run ./tools/smoke forum
-expired`, `refused` or `down` makes the forum answer the next group check with
+Sign out from the rail to switch persona. `pnpm smoke forum expired`,
+`refused` or `down` makes the forum answer the next group check with
 a 401, a 403 or nothing, which brings up the session-ended, refused and
 forum-unavailable pages. `forum ok` restores it.
 
 **Milpac states.** Every run puts a stand-in for the 7Cav API between the
 bot and the real one. It passes each lookup through unchanged, except a
-milpac lookup by Discord ID for an account you set. Set one with `go run
-./tools/smoke milpac <discord-id> <state>`:
+milpac lookup by Discord ID for an account you set. Set one with
+`pnpm smoke milpac <discord-id> <state>`:
 
 | State | The bot reads |
 |-------|---------------|
@@ -133,90 +126,54 @@ remove the fixture role.
 sends lookups to that origin with no stand-in, and `smoke milpac` fails on
 it.
 
-**Sign-in itself.** When the change touches the auth handlers in
-`panel/panel.go`, `panel/forum.go` or the OAuth settings, start the run with
+**Sign-in itself.** When the change touches the forum client in
+`src/panel/auth.ts`, the `/auth` routes in `src/panel/server.ts` or the OAuth
+settings, start the run with
 `up --forum real`, which signs in through 7cav.us. Ask the person once per run
-to approve your Authorize clicks, restarts included. If the pane shows the
+to approve your Authorize clicks, restarts included. If the browser shows the
 forum's login page, ask them to sign in there.
 
-**Discord state.** `go run ./tools/smoke api METHOD PATH [JSON]` calls Discord
+**Discord state.** `pnpm smoke api METHOD PATH [JSON]` calls Discord
 as the bot, with `{guild}` standing for the test guild's ID. Use it to set up
 fixtures, such as roles and nicknames, and to read results from roles, the
 audit log and the registered commands. Write down each fixture as you make it,
 for step 5.
 
-**Unreachable voice servers.** A recording check that needs the recorder cut
-off from its call's voice server starts the run with `go run ./tools/smoke up
---env SMOKE_VOICE_DNS_FAIL_FILE=/tmp/cavbot2-voice-dns-fail`. While that file
-exists, every lookup a recorder makes of a voice server answers "no such
-host", from the host's resolver and the zone's nameservers alike. A join fails then
-too, so create the file only once the recording runs, then move the call with
-`smoke api`. Remove the file to let the recorder reach the server, and before
-`down`, so the next run with the flag doesn't start cut off.
+**A second member.** No check needs a second person. Sign the person's alt
+account in at <https://ptb.discord.com>, beside their own account at
+<https://discord.com>, since each address keeps its own login. The alt is no
+admin, so it also stands in for the member a command refuses. To make it leave,
+kick it with `smoke api`. It rejoins through an invite, and Discord may show a
+CAPTCHA, which the person solves.
 
-**Dropped voice connections.** A recording check that needs the recorder's
-voice connection to drop mid-recording starts the run with `go run
-./tools/smoke up --env SMOKE_VOICE_DROP_FILE=/tmp/cavbot2-voice-drop`. Each
-time that file appears, every voice connection the recorders hold then drops,
-and the bot log gets one "Smoke hook dropping voice connections" WARN line for
-each recorder, however many times it has logged in. The line names the
-recorder by its place in `RECORDER_TOKENS`. A file that says `silent` drops
-them silently, as a network that stops passing traffic, audio included. The
-recorder hears nothing more, and notices 3.5 s after the last datagram reached
-it, before its heartbeat check would. An empty file or any other content
-breaks the voice gateway connections abruptly, which the recorder notices at
-once. Connections made after the file appears stay up, so the recorder can
-rejoin. Only the file's appearance counts, so remove it before the next drop,
-and before `down`.
+**Sound in a recording.** `pnpm smoke speak <voice-channel-id> --seconds 90`
+plays a tone as the last recorder, so nobody has to talk. Run it after `up`,
+whose bot takes an idle recorder out of its channel when it starts. That
+recorder can't record at the same time.
 
-**Cut UDP path.** A recording check that needs the recorder's audio cut off
-while its voice gateway stays up starts the run with `go run ./tools/smoke up
---env SMOKE_VOICE_UDP_CUT_FILE=/tmp/cavbot2-voice-udp-cut`. Each time that
-file appears, every UDP socket the recorders hold then stops passing traffic
-both ways, and the bot log gets one "Smoke hook cutting voice UDP path" WARN
-line for each recorder. The voice gateway connections stay up, so the voice
-server keeps answering heartbeats. The recorder notices 3.5 s after the last
-datagram reached it, and rejoins on a new socket, which the cut leaves alone.
-Only the file's appearance counts, so remove it before the next cut, and
-before `down`.
-
-**Undecryptable voice frames.** A recording check that needs the recorder to
-get frames it can't decrypt starts the run with `go run ./tools/smoke up --env
-SMOKE_VOICE_DECRYPT_FAIL_FILE=/tmp/cavbot2-voice-decrypt-fail`. While that file
-exists, the recorders' end-to-end encryption refuses every frame. The bot log
-gets a "Smoke hook refusing to decrypt voice frames" WARN, naming the recorder
-by its user ID, at the first frame it refuses. Once a member has talked for
-about 3.5 s with the file there, the recorder opens a fresh voice connection
-and starts a `nothing_decrypted` gap, dated from when the member started
-talking. Leave the file in place, and the bot cuts the recording short 10 s
-after that. To see a short gap instead, remove the file about 5 s after the
-member starts talking, and have them keep talking. The first frame that
-decrypts ends the gap. Remove the file before `down` too.
-
-**Hung recorder leaves.** A recording check that needs a recorder's leave to
-hang starts the run with `go run ./tools/smoke up --env
-SMOKE_VOICE_LEAVE_HANG_FILE=/tmp/cavbot2-voice-leave-hang`. While that file
-exists, every recorder leave waits instead of taking the recorder out of the
-call. A stop gives up on the leave after 5 s, the bot log gets a "Recorder
-leave timed out, going on without it" WARN, and the recorder logs out and back
-in. Joins never wait on the file, so a start during the hang waits only for
-that login. Remove the file to let held leaves go on, and before `down`.
+**Recording faults.** Discord itself makes the faults a pass can reach. To
+move the call to another voice server, set the channel's region with
+`pnpm smoke api PATCH /channels/<id> '{"rtc_region":"rotterdam"}'`.
+The notice then says the recorder reconnected. Set the region back to `null`
+for step 5. To deafen, move or disconnect the recorder, use its right-click
+menu. No hook breaks a recorder's connection or its encryption, so write such
+a check down as unreachable. `src/recording/recorder.test.ts` covers those
+faults.
 
 **Cav members.** The test guild has none of the rank roles the code holds for
 production, so no test account counts as a Cav member until a panel admin sets
-a rank role. A check that needs a Cav member, such as owning a spawned channel
-or running `/record start`, starts on the Settings page. Sign in as the panel
-admin and give one rank, such as SGT, a test guild role. Clear the ranks whose
-roles show as not in the server, then save. Give the test account that role
-with `smoke api`, and write the grant down as a fixture. The smoke database
-keeps the rank roles between runs, so look at the Settings page before you set
-them again. Until you clear those ranks, every start logs a "Rank roles
-missing from the guild" capture. Expect it on the test guild. The Discharged
-role on the same page starts as the forum's, which the test guild lacks too,
-so every start also logs a "Discharged role missing from the guild" capture
-until you clear it or choose a test guild role. A check on a discharged
-member needs that role chosen and given to a test account that is a Cav
-member.
+a rank role. A check that needs a Cav member, such as owning a spawned channel,
+starts on the Settings page. Sign in as the panel admin and give one rank, such
+as SGT, a test guild role. Clear the ranks whose roles show as not in the
+server, then save. Give the test account that role with `smoke api`, and write
+the grant down as a fixture. The smoke database keeps the rank roles between
+runs, so look at the Settings page before you set them again. Until you clear
+those ranks, every start logs a `rank_roles_missing` ERROR line. Expect it on
+the test guild. A smoke run sends nothing to Sentry. The Discharged role on the
+same page starts as the forum's, which the test guild lacks too, so every start
+also logs `discharged_role_missing` until you clear it or choose a test guild
+role. A check on a discharged member needs that role chosen and given to a test
+account that is a Cav member.
 
 **Slash commands.** A slash command runs from a person's Discord account. Ask
 the person once per run to let you post as them, then use Claude in Chrome,
@@ -234,31 +191,30 @@ On an open PR's branch, fix the code, commit, then `down` and `up`. A restart
 ends every panel session, as in production, so sign in again. Run the failed
 checks and every check the fix could affect.
 
-On `develop` the change has already merged. File an issue labelled `bug` and
-`needs-triage` for each failed check: the check, what you saw, the build, and
-the PR it came from. The person decides whether the next release waits for a
+On `develop` the change has already merged. Put each failed check in the
+report of step 6: the check, what you saw, and the build. The person decides whether the next release waits for a
 fix or they revert the PR. Either way the PR keeps `needs-smoke`, so the
 release waits too, until a later pass shows the fix working or the revert
 merges.
 
 On an open PR's branch, done when every check passes on one build without a
 `-dirty` suffix, so the build names a commit the PR holds. On `develop`, done
-when every failed check has its issue.
+when you have written down every failed check for the report.
 
 ## 5. Clean up
 
-Run `go run ./tools/smoke down`. Undo every fixture on your list. Leave
-channels, and anything else only a delete removes, for the person to delete.
-Close the pane's tab with `tabs_close`.
+Run `pnpm smoke down`. Undo every fixture on your list. Leave channels, and
+anything else only a delete removes, for the person to delete. Close the
+browser tab you opened.
 
-Done when `go run ./tools/smoke status` prints `no smoke run is up` and every
+Done when `pnpm smoke status` prints `no smoke run is up` and every
 fixture is undone.
 
 ## 6. Report
 
 Comment on each PR the pass covered: the build, each check with its persona or
-account and result, each unreachable check with its reason, and the issue for
-each failure. A comment works on open and merged PRs alike, and a merged PR's
+account and result, each unreachable check with its reason, and each failed
+check with what you saw. A comment works on open and merged PRs alike, and a merged PR's
 body already became its squash commit. This repository is public, so name
 people by persona or role. Forum usernames, user IDs, IP addresses and channel
 contents stay out of the PR. Then remove `needs-smoke` from each PR whose
@@ -276,19 +232,24 @@ removes the label too.
 | `up` says | Fix |
 |-----------|-----|
 | Port 8080 or 8091 is in use | Stop the process it names, usually a bot started outside the tool |
-| The bot exited with `Bot store unavailable`, or `up` could not seed the personas' forum groups, naming a migration | Another branch migrated the smoke database. Run `up --fresh-db` |
+| The bot exited during startup with a migration error, or `up` could not seed the personas' forum groups | Another branch migrated the smoke database. Run `up --fresh-db` |
+| `docker is not on PATH`, or `docker run failed` | Install Docker, or start its daemon. Or pass `--env BOT_DB_DSN=<a Postgres of your own>` |
 | The forum says the redirect URI is not valid, with `--forum real` | Ask the person to register `http://localhost:8080/auth/callback` on the forum client |
-| Any other exit during startup | Use the README's troubleshooting table |
+| Any other exit during startup | Read the end of the bot's log that `up` prints, or `pnpm smoke logs` |
 
-A first run needs the README's setup steps 1 to 3: a test guild, a bot invited
-to it, and a filled-in `.env` at the main checkout's root. Recording checks
-also need:
+A first run needs the README's **Run it locally** steps 1 and 2: a test guild
+with the bot invited, and a filled-in `.env` at the main checkout's root. It
+also needs Docker for the smoke Postgres. Recording checks also need:
 
 - A recorder application invited to the test guild, with its token in
   `RECORDER_TOKENS`. The README's
-  [Recorder applications](../README.md#recorder-applications) section sets one
-  up.
-- A second recorder, for checks that record two channels at once.
+  [Set up voice recording](../README.md#set-up-voice-recording) section sets
+  one up.
+- A second recorder, for `smoke speak` and for checks that record two channels
+  at once.
+- A recording role, set on the Settings page and given to the account that runs
+  `/record`.
 - ffmpeg with the libopus encoder on the `PATH` the bot starts with.
   `ffmpeg -hide_banner -encoders | grep libopus` shows whether a build has it.
-  `up --env PATH=<dir>:$PATH` points the bot at one in `<dir>`.
+  `up --env PATH=<dir>:$PATH` points the bot at one in `<dir>`. `smoke speak`
+  uses the one on your own `PATH`.

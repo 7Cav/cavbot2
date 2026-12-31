@@ -1,0 +1,1 @@
+ALTER TABLE "bot"."recordings" ADD COLUMN "stopped_by_name" text;

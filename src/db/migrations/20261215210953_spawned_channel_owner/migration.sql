@@ -1,0 +1,1 @@
+ALTER TABLE "bot"."spawned_channels" ADD COLUMN "owner_id" text;

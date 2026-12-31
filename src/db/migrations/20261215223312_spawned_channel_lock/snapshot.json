@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "3dba425e-3801-4452-9044-7a893fdfb5de",
+  "prevIds": [
+    "816d8d96-b543-4ae2-8e8e-45c8e1550c4a"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "bot",
+        "spawned_channels",
+        "locked_by"
+      ],
+      "writes": [
+        "s|col|bot.spawned_channels.locked_by",
+        "n|col|bot.spawned_channels.locked_by",
+        "e|col|bot.spawned_channels.locked_by"
+      ],
+      "reads": [
+        "n|tbl|bot.spawned_channels",
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "bot",
+        "spawned_channels",
+        "lock_notice_id"
+      ],
+      "writes": [
+        "s|col|bot.spawned_channels.lock_notice_id",
+        "n|col|bot.spawned_channels.lock_notice_id",
+        "e|col|bot.spawned_channels.lock_notice_id"
+      ],
+      "reads": [
+        "n|tbl|bot.spawned_channels",
+        "n|sch|bot"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "spawned_channels",
+        "name": "locked_by",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "spawned_channels",
+        "name": "lock_notice_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

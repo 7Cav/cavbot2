@@ -1,0 +1,87 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "55e90bb2-b975-41ab-9633-cc91d6df4a12",
+  "prevIds": [
+    "33419c35-dfed-4c08-981d-9b826d550fd1"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "bot",
+        "winged_aviators"
+      ],
+      "writes": [
+        "s|tbl|bot.winged_aviators",
+        "n|tbl|bot.winged_aviators",
+        "e|tbl|bot.winged_aviators",
+        "n|rel|bot.winged_aviators",
+        "n|type|bot.winged_aviators",
+        "n|rel|bot.winged_aviators_pkey"
+      ],
+      "reads": [
+        "n|sch|bot"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "name": "winged_aviators",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "winged_aviators",
+        "name": "role_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "winged_aviators",
+        "name": "member_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "winged_aviators",
+        "name": "winged_aviators_pkey",
+        "columns": [
+          "role_id",
+          "member_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

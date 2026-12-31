@@ -1,0 +1,29 @@
+{
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b11c2c3b-eded-4acf-85d7-163ed0403541",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_schema",
+      "statementTarget": [
+        "schema",
+        "bot"
+      ],
+      "writes": [
+        "s|sch|bot",
+        "n|sch|bot",
+        "e|sch|bot"
+      ]
+    }
+  ],
+  "ddl": [
+    {
+      "name": "bot",
+      "entityType": "schemas"
+    }
+  ]
+}

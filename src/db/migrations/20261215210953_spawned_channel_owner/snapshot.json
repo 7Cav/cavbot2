@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "816d8d96-b543-4ae2-8e8e-45c8e1550c4a",
+  "prevIds": [
+    "4ca32d7a-ec65-4590-9621-6407c471c310"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "bot",
+        "spawned_channels",
+        "owner_id"
+      ],
+      "writes": [
+        "s|col|bot.spawned_channels.owner_id",
+        "n|col|bot.spawned_channels.owner_id",
+        "e|col|bot.spawned_channels.owner_id"
+      ],
+      "reads": [
+        "n|tbl|bot.spawned_channels",
+        "n|sch|bot"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "spawned_channels",
+        "name": "owner_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

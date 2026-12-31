@@ -11,14 +11,14 @@ those, and already alerts on them. See [ADR 0011](adr/0011-command-telemetry-via
 for why it is shaped this way, and `GLOSSARY.md` for the glossary terms.
 
 This file is the **collector's half of the contract**. The emitter's half lives
-in `commands/telemetry.go`. They are documented together on purpose: a change to
+in `src/commands/dispatch.ts`. They are documented together on purpose: a change to
 one without the other breaks metric derivation silently.
 
 ---
 
 ## The `command_invoked` line
 
-Emitted at `INFO`, in logfmt (the bot's slog text handler), once per slash
+Emitted at `INFO`, in logfmt (`src/log.ts`), once per slash
 command. Component/button interactions are deliberately **not** emitted — a
 button press continues a command that was already counted.
 
@@ -41,7 +41,8 @@ by name; renaming any of them is a parsing-contract change, not a cosmetic edit.
 
 ### Drill-down keys
 
-Present only when the interaction carries them. These exist so usage can be
+The TypeScript bot does not write these yet. The Go bot did, and a port
+follows these rules. Present only when the interaction carries them. These exist so usage can be
 broken down in Loki (Foxhole internal vs external, say) **without** touching the
 metric or its cardinality.
 
@@ -58,7 +59,7 @@ without checking the value space first. `opt_discordname` is free text.
 
 `latency_ms` measures how long the registered handler ran. For most commands
 that is the wait the user actually felt, because the placeholder / defer /
-followup patterns (ADR 0004) do their upstream work synchronously inside the
+followup patterns do their upstream work synchronously inside the
 handler.
 
 One command breaks that assumption, and its latency panel should be read
@@ -103,7 +104,7 @@ alert rules need to expect them.
 
 There is deliberately **no `status` or `error` label**. "No results found" is a
 successful outcome for the free-input commands; the cases where empty is a
-genuine fault already route to Sentry (ADR 0002), and panics reach Sentry via
+genuine fault already route to Sentry, and panics reach Sentry via
 `RecoverPanic`. Sentry owns the whole failure signal, and per-command error rate
 is answerable there through the `command` tag that `CaptureError` and
 `RecoverPanic` now set.
@@ -126,22 +127,6 @@ Two consequences worth knowing when adding a capture site:
   `utils.CaptureError` calls in `afsm.go`, `s6_trackers.go` and `awol.go`.
   Their events simply go untagged rather than wrongly tagged. Adding the key at those sites would widen tag coverage and
   is worth doing, but it was left out of the telemetry change.
-
-### Correction to ADR 0011: these names are *not* drop-in portable
-
-ADR 0011 records that the metric names are "chosen to be drop-in portable to a
-native `/metrics` endpoint" later, so that "moving the counter from
-Alloy-derived to native reuses the same series names; dashboards do not change."
-
-**That is not true, and the reason is the `loki_process_custom_` prefix above.**
-A native endpoint on the bot would expose `cavbot2_command_invocations_total`;
-the Alloy-derived series is `loki_process_custom_cavbot2_command_invocations_total`.
-Those are different series, so a later swap either renames every dashboard query
-or needs a Prometheus recording rule / `metric_relabel_configs` to bridge them.
-
-The decision itself still stands — log-derived metrics remain the right call for
-a bot with no HTTP surface — but the portability rationale was written on a
-false premise and ADR 0011 should be amended to say so.
 
 ---
 
@@ -279,7 +264,7 @@ so it is not even a constant you could divide out.
 invocations, dropping any command that errors before its terminal line.
 
 `command_invoked` sidesteps both. It is emitted exactly once per invocation,
-from a `defer`, so it fires even when the handler panics — an honest
+after the handler settles, so it fires even when the handler throws — an honest
 denominator. It is also the only line carrying a machine-readable duration:
 `duration=` appears solely on `API Call Finished` lines, never co-occurs with
 `command=`, and is a Go `time.Duration` string whose unit varies with magnitude
@@ -417,11 +402,10 @@ forum-staff groups. Nothing here adds a new auth surface.
 
 ## Drift protection, and what it does not cover
 
-`commands/telemetry_test.go` decodes the emitted line with a real logfmt decoder
-and asserts the marker and each contract key **by string literal**, never via
-the package constants — a test that referenced the constants would rename in
-lockstep with the emitter and stay green while this collector config silently
-stopped matching. That is the same drift hazard LOA label parsing has hit
+`src/commands/dispatch.test.ts` parses the emitted line and asserts the marker
+and each contract key **by string literal**, never via a production constant.
+A test that referenced a constant would rename in lockstep with the emitter and
+stay green while this collector config silently stopped matching. That is the same drift hazard LOA label parsing has hit
 before, guarded the same way.
 
 **What that guard does not do:** it never executes Alloy. It pins the emitter's

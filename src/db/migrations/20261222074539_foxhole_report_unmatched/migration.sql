@@ -1,0 +1,1 @@
+ALTER TABLE "bot"."foxhole_reports" ADD COLUMN "unmatched" jsonb DEFAULT '[]' NOT NULL;

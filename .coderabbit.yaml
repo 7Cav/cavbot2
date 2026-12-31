@@ -10,7 +10,7 @@ reviews:
 
   path_filters:
     # DESIGN.md's sidecar, which the Impeccable documenter writes.
-    - "!.impeccable/design.json"
+    - "!deprecated/.impeccable/design.json"
 
   path_instructions:
     # The maintainer's rule for every test. No repo doc holds it yet.

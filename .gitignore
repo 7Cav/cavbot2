@@ -11,3 +11,11 @@ docs/superpowers/
 # Impeccable's local run state: critique snapshots carry this machine's paths
 .impeccable/critique/
 .impeccable/live/
+
+node_modules/
+
+# the panel client, from `pnpm build`
+web/dist/
+
+# recordings made by a local run
+/recordings/

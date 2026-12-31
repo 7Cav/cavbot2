@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "7b32a590-27ac-481c-84ae-b2c7f534ba68",
+  "prevIds": [
+    "6aa1f4d8-f07f-49c5-a6f4-a8b097f6b462"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "bot",
+        "foxhole_reports",
+        "unmatched"
+      ],
+      "writes": [
+        "s|col|bot.foxhole_reports.unmatched",
+        "n|col|bot.foxhole_reports.unmatched",
+        "e|col|bot.foxhole_reports.unmatched"
+      ],
+      "reads": [
+        "n|tbl|bot.foxhole_reports",
+        "n|sch|bot"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "foxhole_reports",
+        "name": "unmatched",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

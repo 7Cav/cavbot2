@@ -1,0 +1,197 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "4ca32d7a-ec65-4590-9621-6407c471c310",
+  "prevIds": [
+    "c33aa4f4-4cf1-48ee-b703-5e1df1c17909"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "bot",
+        "moderator_roles"
+      ],
+      "writes": [
+        "s|tbl|bot.moderator_roles",
+        "n|tbl|bot.moderator_roles",
+        "e|tbl|bot.moderator_roles",
+        "n|rel|bot.moderator_roles",
+        "n|type|bot.moderator_roles",
+        "n|rel|bot.moderator_roles_pkey"
+      ],
+      "reads": [
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "bot",
+        "change_log",
+        "hub_id"
+      ],
+      "writes": [
+        "s|col|bot.change_log.hub_id",
+        "n|col|bot.change_log.hub_id",
+        "e|col|bot.change_log.hub_id"
+      ],
+      "reads": [
+        "n|tbl|bot.change_log",
+        "n|sch|bot"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "bot",
+        "change_log",
+        "change_log_hub_id_id"
+      ],
+      "writes": [
+        "s|idx|bot.change_log_hub_id_id",
+        "n|idx|bot.change_log_hub_id_id",
+        "e|idx|bot.change_log_hub_id_id",
+        "n|rel|bot.change_log_hub_id_id"
+      ],
+      "reads": [
+        "n|tbl|bot.change_log",
+        "n|sch|bot",
+        "n|col|bot.change_log.hub_id",
+        "n|col|bot.change_log.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "name": "moderator_roles",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "change_log",
+        "name": "hub_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "moderator_roles",
+        "name": "one",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "moderator_roles",
+        "name": "role_ids",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "moderator_roles",
+        "name": "version",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "change_log",
+        "name": "change_log_hub_id_id",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "hub_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "moderator_roles",
+        "name": "moderator_roles_pkey",
+        "columns": [
+          "one"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "bot",
+        "table": "moderator_roles",
+        "name": "moderator_roles_one_row",
+        "value": "\"one\"",
+        "entityType": "checks"
+      }
+    }
+  ]
+}
